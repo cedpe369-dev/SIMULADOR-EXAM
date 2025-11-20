@@ -1,0 +1,189 @@
+/* --- VARIABLES GLOBALES Y RESET --- */
+:root {
+    --neon-green: #00ff9d;
+    --neon-blue: #00e0ff;
+    --neon-purple: #a020f0;
+    --neon-gradient: linear-gradient(90deg, var(--neon-purple), var(--neon-blue), var(--neon-green), var(--neon-purple));
+
+    --dark-color: #000000;   
+    --mid-gray: #111111;
+    
+    --light-color: #ffffff;
+    --text-gray: #aaaaaa;
+    --font-heading: 'Oswald', sans-serif;
+    --font-body: 'Roboto', sans-serif;
+
+    --mouse-x: 50vw;
+    --mouse-y: 50vh;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { 
+    font-family: var(--font-body); 
+    background-color: var(--dark-color); 
+    color: var(--light-color); 
+    line-height: 1.6; 
+    overflow-x: hidden; 
+    position: relative;
+}
+
+/* EFECTO SPOTLIGHT */
+body::before { content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; background: radial-gradient( circle 300px at var(--mouse-x) var(--mouse-y), rgba(255, 255, 255, 0.08), transparent 40% ); transition: transform 0.1s linear; }
+
+.container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+h1, h2, h3, h4 { font-family: var(--font-heading); text-transform: uppercase; font-weight: 700; line-height: 1.2; }
+h1 { font-size: 3rem; }
+
+/* H2 CON GRADIENTE ANIMADO */
+h2 { font-size: 2.5rem; text-align: center; margin-bottom: 40px; background: var(--neon-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-fill-color: transparent; text-shadow: 0 0 5px rgba(0, 255, 157, 0.2); background-size: 200% auto; animation: gradient-flow 5s linear infinite; }
+h3 { font-size: 1.5rem; }
+p { margin-bottom: 15px; }
+a { color: var(--neon-green); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* --- BOTÓN CTA --- */
+.cta-button { display: inline-block; background-color: var(--neon-green); color: var(--dark-color); font-family: var(--font-heading); font-size: 1.2rem; font-weight: 700; padding: 15px 35px; text-decoration: none; text-transform: uppercase; border: none; border-radius: 5px; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 0 15px var(--neon-green), inset 0 0 5px rgba(255, 255, 255, 0.5); animation: pulse 2s infinite ease-in-out; }
+.cta-button:hover { transform: scale(1.05); box-shadow: 0 0 35px var(--neon-green), 0 0 10px var(--light-color); text-decoration: none; }
+.cta-button.large { width: 100%; font-size: 1.4rem; padding: 18px; }
+
+/* --- 1. SECCIÓN HERO --- */
+.hero { position: relative; min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; color: var(--light-color); background: url('AA.jpeg') no-repeat center center/cover; overflow: hidden; }
+.hero-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.9)); }
+.hero::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.3) 0px, rgba(0, 0, 0, 0.3) 1px, transparent 1px, transparent 3px); pointer-events: none; animation: scanline-move 8s linear infinite; }
+.hero-content { position: relative; z-index: 2; max-width: 800px; animation: fadeInUp 1s ease-out; }
+.hero h1 { font-size: 4rem; color: var(--light-color); margin-bottom: 15px; position: relative; animation: glitch 3s linear infinite; }
+.hero h1::before, .hero h1::after { content: 'Únete al Emil Club'; position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; }
+.hero h1::before { left: 2px; text-shadow: -2px 0 var(--neon-blue); animation: glitch-left 3s linear infinite; clip-path: polygon(0 0, 100% 0, 100% 30%, 0 30%); }
+.hero h1::after { left: -2px; text-shadow: -2px 0 var(--neon-purple); animation: glitch-right 3s linear infinite; clip-path: polygon(0 70%, 100% 70%, 100% 100%, 0 100%); }
+.hero h3 { font-size: 1.8rem; color: var(--text-gray); margin-bottom: 30px; }
+.hero .sub-cta { font-size: 0.9rem; color: var(--text-gray); margin-top: 15px; }
+
+
+/* --- 2. SECCIÓN BENEFICIOS (Hover de Imagen) --- */
+.benefits { padding: 80px 0; background-color: var(--mid-gray); position: relative; overflow: hidden; }
+.benefits-layout { position: relative; }
+.benefits-grid { display: grid; grid-template-columns: 1fr; gap: 30px; position: relative; z-index: 2; }
+
+/* --- CAMBIO: TARJETAS DE BENEFICIOS A VERDE --- */
+.benefit-card {
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+    border-radius: 10px;
+    /* CAMBIO: Borde verde por defecto */
+    border: 1px solid var(--dark-color);
+    /* CAMBIO: Resplandor verde por defecto */
+    box-shadow: 0 0 15px rgba(0, 255, 157, 0.3);
+    padding: 30px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    z-index: 1;
+}
+
+.benefit-card-image-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; opacity: 0; transition: opacity 0.5s ease-in-out; z-index: 1; }
+.benefit-card::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(180deg, rgba(0,0,0,0.2), rgba(0,0,0,0.8)); opacity: 0; transition: opacity 0.5s ease-in-out; z-index: 2; }
+.benefit-card i, .benefit-card h4, .benefit-card p { position: relative; z-index: 3; transition: color 0.3s ease, transform 0.3s ease; }
+
+/* CAMBIO: Icono verde por defecto */
+.benefit-card i { font-size: 3rem; color: var(--neon-green); margin-bottom: 20px; }
+.benefit-card h4 { font-size: 1.3rem; margin-bottom: 10px; color: var(--light-color); }
+.benefit-card p { font-size: 0.9rem; color: var(--text-gray); margin-bottom: 0; }
+
+/* CAMBIO: Hover a púrpura */
+.benefit-card:hover {
+    transform: translateY(-10px);
+    border-color: var(--neon-green); /* CAMBIO */
+    box-shadow: 0 0 25px rgba(0, 255, 157, 0.3); /* CAMBIO */
+}
+.benefit-card:hover .benefit-card-image-bg { opacity: 1; }
+.benefit-card:hover::after { opacity: 1; }
+.benefit-card:hover i { color: var(--light-color); transform: scale(1.1); } /* CAMBIO */
+
+
+/* --- PARALLAX BREAK --- */
+.parallax-break { min-height: 400px; background-attachment: fixed; background-position: center; background-repeat: no-repeat; background-size: cover; position: relative; background-blend-mode: multiply; background-color: rgba(0,0,0,0.4); filter: blur(1px) saturate(1.2); }
+.parallax-1 { background-image: url('CC.jpeg'); }
+
+/* --- 3. SECCIÓN FORMULARIO --- */
+.form-section { padding: 80px 0; background: var(--dark-color); position: relative; overflow: hidden; }
+.form-layout-grid { display: grid; grid-template-columns: 1fr; gap: 50px; align-items: center; }
+.form-content { position: relative; z-index: 2; }
+.form-intro { text-align: center; color: var(--text-gray); max-width: 600px; margin: 0 auto 30px auto; }
+#club-form { max-width: 600px; margin: 0 auto; background: rgba(17, 17, 17, 0.8); backdrop-filter: blur(5px); padding: 30px; border-radius: 10px; border: 1px solid #222; }
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; font-size: 0.9rem; margin-bottom: 5px; color: var(--text-gray); }
+.form-group input[type="text"], .form-group input[type="email"], .form-group select { width: 100%; padding: 12px; font-size: 1rem; font-family: var(--font-body); background: var(--dark-color); border: 1px solid #333; border-radius: 5px; color: var(--light-color); transition: border-color 0.3s ease, box-shadow 0.3s ease; }
+.form-group input::placeholder { color: #555; }
+.form-group input[type="text"]:focus, .form-group input[type="email"]:focus, .form-group select:focus { outline: none; border-color: var(--neon-green); animation: pulse-border 1.5s infinite; }
+.checkbox-group { display: flex; align-items: center; }
+.checkbox-group input[type="checkbox"] { margin-right: 10px; width: 18px; height: 18px; accent-color: var(--neon-green); }
+.checkbox-group label { margin-bottom: 0; font-size: 0.8rem; }
+#form-message { text-align: center; margin-top: 15px; font-weight: bold; }
+#form-message.success { color: #4CAF50; }
+#form-message.error { color: #f44336; }
+.form-footer { font-size: 0.8rem; text-align: center; color: var(--text-gray); margin-top: 15px; margin-bottom: 0; }
+
+/* NUEVO: Transición suave para el nuevo efecto JS */
+.form-image-container { 
+    position: relative; 
+    z-index: 1;
+    transition: transform 0.1s ease-out; /* Suaviza el movimiento del scroll */
+}
+.form-image-container img { width: 100%; border-radius: 10px; border: 0px solid var(--neon-blue); box-shadow: 0 0 30px rgba(0, 224, 255, 0.6); filter: saturate(1.2); transition: transform 0.4s ease, filter 0.4s ease, box-shadow 0.4s ease; }
+.form-image-container:hover img { transform: scale(1.03); filter: saturate(1.5); box-shadow: 0 0 40px var(--neon-blue); }
+
+/* --- 4. SECCIÓN PRUEBA SOCIAL --- */
+.social-proof { position: relative; padding: 100px 20px; text-align: center; color: var(--light-color); background: url('AA.jpeg') no-repeat center center/cover; background-attachment: fixed; }
+.social-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)); }
+.social-content { position: relative; z-index: 2; }
+.social-content h3 { font-size: 2.5rem; }
+.social-content p { font-size: 1.2rem; color: var(--text-gray); }
+.social-content h2 { font-size: 3rem; margin-top: 20px; margin-bottom: 0; }
+
+/* --- 5. SECCIÓN CTA FINAL --- */
+.final-cta { padding: 80px 0; background-color: var(--mid-gray); text-align: center; position: relative; overflow: hidden; }
+.final-cta h2 { margin-bottom: 10px; position: relative; z-index: 2; }
+.final-cta h3 { color: var(--text-gray); margin-bottom: 30px; position: relative; z-index: 2; }
+.final-cta .cta-button { position: relative; z-index: 2; }
+.final-cta .img-3 { width: 150px; bottom: -50px; left: 20px; opacity: 0.1; z-index: 1; }
+
+/* --- FOOTER --- */
+.footer { padding: 40px 0; background-color: #000; text-align: center; }
+.social-icons { margin-bottom: 20px; }
+.social-icons a { font-size: 1.8rem; color: var(--text-gray); margin: 0 15px; display: inline-block; transition: color 0.3s ease, transform 0.3s ease; }
+.social-icons a:hover { color: var(--neon-green); text-decoration: none; transform: translateY(-5px); }
+.footer-links { margin-bottom: 20px; }
+.footer-links a { font-size: 0.9rem; color: var(--text-gray); margin: 0 10px; }
+.copyright { font-size: 0.8rem; color: #555; margin-bottom: 0; }
+
+/* --- KEYFRAMES DE ANIMACIÓN --- */
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse { 0% { transform: scale(1); box-shadow: 0 0 15px var(--neon-green), inset 0 0 5px rgba(255, 255, 255, 0.5); } 50% { transform: scale(1.03); box-shadow: 0 0 25px var(--neon-green), inset 0 0 5px rgba(255, 255, 255, 0.5); } 100% { transform: scale(1); box-shadow: 0 0 15px var(--neon-green), inset 0 0 5px rgba(255, 255, 255, 0.5); } }
+@keyframes pulse-border { 0% { box-shadow: 0 0 0 0 rgba(0, 255, 157, 0.5); } 70% { box-shadow: 0 0 0 8px rgba(0, 255, 157, 0); } 100% { box-shadow: 0 0 0 0 rgba(0, 255, 157, 0); } }
+@keyframes glitch { 2%, 64% { transform: translate(2px, 0) skew(0deg); } 4%, 60% { transform: translate(-2px, 0) skew(0deg); } 62% { transform: translate(0, 0) skew(5deg); } }
+@keyframes glitch-left { 2%, 64% { transform: translate(2px, -2px); } 4%, 60% { transform: translate(-2px, 2px); } 62% { transform: translate(13px, -1px) skew(-13deg); } }
+@keyframes glitch-right { 2%, 64% { transform: translate(-2px, 0); } 4%, 60% { transform: translate(2px, 0); } 62% { transform: translate(-22px, 5px) skew(21deg); } }
+@keyframes gradient-flow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+@keyframes scanline-move { 0% { background-position: 0 0; } 100% { background-position: 0 10px; } }
+
+/* --- Clases para la animación en scroll --- */
+.hidden-on-scroll { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease-out, transform 0.6s ease-out; visibility: hidden; }
+.show-on-scroll { opacity: 1; transform: translateY(0); visibility: visible; }
+
+/* --- RESPONSIVIDAD --- */
+@media (min-width: 768px) {
+    h1 { font-size: 4.5rem; }
+    .hero h1 { font-size: 5.5rem; }
+    .hero h3 { font-size: 2rem; }
+    .benefits-grid { grid-template-columns: repeat(2, 1fr); }
+    .form-layout-grid { grid-template-columns: 1.2fr 1fr; }
+    .form-content { text-align: left; }
+    .form-intro { text-align: left; margin: 0 auto 30px 0; }
+    .form-image-container { order: 2; }
+    .form-content { order: 1; }
+}
+@media (min-width: 1024px) {
+    .benefits-grid { grid-template-columns: repeat(4, 1fr); }
+}

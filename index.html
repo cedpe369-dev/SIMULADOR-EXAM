@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Estrategia UNALM - Nivel Experto</title>
+    <style>
+        body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #eceff1; padding: 20px; max-width: 1100px; margin: 0 auto; color: #37474f; user-select: none; }
+        
+        /* HEADER Y PUNTAJES */
+        .score-panel { 
+            position: sticky; top: 10px; 
+            background: #263238; 
+            color: white; 
+            padding: 15px 5px; 
+            border-radius: 12px; 
+            z-index: 1000; 
+            display: grid; 
+            grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr auto 1fr auto 1fr;
+            align-items: center; 
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            margin-bottom: 25px;
+            border: 1px solid #455a64;
+        }
+        
+        .score-group { text-align: center; position: relative; padding: 0 5px; }
+        .score-label { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.5px; color: #b0bec5; margin-bottom: 4px; white-space: nowrap; }
+        .score-value { font-size: 1.3rem; font-weight: 800; color: #ffffff; transition: all 0.3s; }
+        
+        /* Colores de valores */
+        .val-gain { color: #69f0ae; font-family: 'Consolas', monospace; }
+        .val-new { color: #40c4ff; font-family: 'Consolas', monospace; }
+        .val-total { color: #ffffff; }
+        .val-grade { color: #ffca28; }
+        
+        .separator { width: 1px; height: 30px; background: #546e7a; margin: 0 2px; }
+        
+        .blurred { filter: blur(12px); opacity: 0.4; }
+        .eye-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; position: absolute; top: -8px; right: -8px; z-index: 1001; }
+
+        /* TARJETA DE CONTROL */
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .scenario-badge { background: #e3f2fd; color: #0d47a1; padding: 8px; border-radius: 6px; font-weight: bold; text-align: center; margin-bottom: 15px; font-size: 0.9rem; border: 1px solid #bbdefb; }
+
+        .controls-section { margin-top: 20px; border-top: 1px solid #eceff1; padding-top: 15px; }
+        .section-label { font-size: 0.85rem; font-weight: bold; color: #78909c; margin-bottom: 10px; display: block; text-transform: uppercase; }
+
+        /* GRID DE BOTONES DE DESCARTE (Ahora de 3 columnas) */
+        .controls-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        
+        .btn { border: none; padding: 12px; border-radius: 8px; font-weight: 700; cursor: pointer; text-transform: uppercase; font-size: 0.8rem; transition: transform 0.1s; display: flex; align-items: center; justify-content: center; gap: 5px; }
+        .btn:active { transform: scale(0.95); }
+        
+        .btn-discard { background: #cfd8dc; color: #455a64; }
+        .btn-discard:hover { background: #b0bec5; color: #263238; }
+        
+        .btn-smart { background: linear-gradient(45deg, #ff6f00, #ff8f00); color: white; box-shadow: 0 4px 12px rgba(255, 111, 0, 0.3); width: 100%; font-size: 1rem; padding: 15px; margin-top: 10px; }
+        .btn-smart:hover { filter: brightness(1.1); }
+
+        .letter-grid { display: flex; gap: 8px; justify-content: space-between; }
+        .btn-letter { flex: 1; background: #546e7a; color: white; padding: 10px; font-size: 1rem; font-weight: bold; border-radius: 6px; }
+        .btn-letter:hover { background: #263238; }
+
+        .btn-reset { background: #eceff1; color: #ef5350; border: 1px solid #ef9a9a; width: 100%; margin-top: 15px; }
+
+        /* PREGUNTAS */
+        .question { background: white; padding: 18px; border-radius: 10px; margin-bottom: 15px; border-left: 4px solid transparent; transition: border-color 0.3s; }
+        .question.answered { border-left-color: #29b6f6; }
+        
+        .q-meta { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.8rem; color: #90a4ae; font-weight: bold; }
+        .course-tag { color: #00796b; background: #e0f2f1; padding: 2px 6px; border-radius: 4px; }
+        
+        .q-text { font-size: 1rem; font-weight: 500; margin-bottom: 15px; line-height: 1.4; color: #263238; }
+        
+        .options { display: flex; gap: 12px; flex-wrap: wrap; }
+        .opt-btn { 
+            width: 42px; height: 42px; border-radius: 50%; 
+            border: 2px solid #cfd8dc; background: white; color: #546e7a;
+            display: flex; align-items: center; justify-content: center; 
+            font-weight: bold; cursor: pointer; transition: all 0.2s; position: relative;
+        }
+        
+        .opt-btn:hover:not(.disabled) { border-color: #90a4ae; background: #eceff1; }
+        .opt-btn.selected { background: #2e7d32; color: white; border-color: #2e7d32; transform: scale(1.1); box-shadow: 0 2px 8px rgba(46, 125, 50, 0.4); }
+        .opt-btn.disabled { opacity: 0.3; background: #ffebee; border-color: #ef9a9a; color: #e57373; cursor: not-allowed; text-decoration: line-through; }
+        
+        .status-msg { text-align: center; font-weight: bold; margin-top: 10px; min-height: 20px; color: #00695c; font-size: 0.9rem; }
+        
+        @media (max-width: 800px) {
+            .score-panel { grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+            .separator { display: none; }
+            .controls-grid { grid-template-columns: 1fr; } /* En móvil, una debajo de otra */
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="score-panel">
+        <div class="score-group">
+            <div class="score-label">Ganancia</div>
+            <div class="score-value val-gain" id="scoreAdded">+0.00</div>
+        </div>
+        <div class="separator"></div>
+        <div class="score-group">
+            <div class="score-label">Aciertos (Nuevos)</div>
+            <div class="score-value val-new" id="newCorrectCount">+0</div>
+        </div>
+        <div class="separator"></div>
+        <div class="score-group">
+            <div class="score-label">Aciertos (Total)</div>
+            <div class="score-value val-total" id="totalCorrectCount">55</div>
+        </div>
+        <div class="separator"></div>
+        <div class="score-group">
+            <div class="score-label">NOTA (0-20)</div>
+            <div class="score-value val-grade" id="score20">11.00</div>
+            <button class="eye-btn" onclick="toggleScore()">👁️</button>
+        </div>
+        <div class="separator"></div>
+        <div class="score-group">
+            <div class="score-label">Faltan</div>
+            <div class="score-value" id="pendingCount" style="font-size: 1.2rem; color: #ffcc80;">45</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="scenario-badge">
+            🎯 ESCENARIO: 55 aciertos base asegurados. Jugamos las 45 restantes.
+        </div>
+        
+        <div class="controls-section">
+            <span class="section-label">1. Laboratorio de Descarte (Simular Intuición)</span>
+            <div class="controls-grid">
+                <button class="btn btn-discard" onclick="simulateDiscard(1)">
+                    ❌ Eliminar 1
+                </button>
+                <button class="btn btn-discard" onclick="simulateDiscard(2)">
+                    ❌❌ Eliminar 2
+                </button>
+                <button class="btn btn-discard" onclick="simulateDiscard(3)" style="background: #90a4ae; color: white;">
+                    ❌❌❌ Eliminar 3
+                </button>
+            </div>
+        </div>
+
+        <div class="controls-section">
+            <span class="section-label">2. Estrategia de Llenado</span>
+            <p style="font-size: 0.8rem; margin-bottom: 5px; color:#78909c;">Opción A: "La Letra Fija"</p>
+            <div class="letter-grid">
+                <button class="btn btn-letter" onclick="markAllColumn(0)">A</button>
+                <button class="btn btn-letter" onclick="markAllColumn(1)">B</button>
+                <button class="btn btn-letter" onclick="markAllColumn(2)">C</button>
+                <button class="btn btn-letter" onclick="markAllColumn(3)">D</button>
+                <button class="btn btn-letter" onclick="markAllColumn(4)">E</button>
+            </div>
+            
+            <p style="font-size: 0.8rem; margin: 10px 0 5px 0; color:#78909c;">Opción B: "Inteligente (Probabilidad)"</p>
+            <button class="btn btn-smart" onclick="applySmartStrategy()">
+                ⚡ RELLENAR RESTANTES (Aleatorio)
+            </button>
+        </div>
+
+        <div id="statusMsg" class="status-msg"></div>
+        <button class="btn btn-reset" onclick="resetExam()">🔄 Reiniciar Simulador</button>
+    </div>
+
+    <div id="questions-container"></div>
+
+<script>
+    // CONFIGURACIÓN
+    const BASE_CORRECT = 55; 
+    const BASE_POINTS = 55.00; 
+    const QUESTIONS_START = 56;
+    const QUESTIONS_END = 100;
+    
+    let questions = [];
+    let scoreVisible = true;
+
+    // Banco de Preguntas
+    const dbReales = [
+        {c: "Álgebra", t: "Si x + 1/x = 3, hallar x² + 1/x²", a: 1}, 
+        {c: "Física", t: "Un bloque de 2kg resbala con a=2m/s². Hallar la fuerza resultante.", a: 2}, 
+        {c: "Química", t: "Configuración electrónica del Calcio (Z=20).", a: 0}, 
+        {c: "Biología", t: "Fase de la meiosis donde ocurre el crossing-over.", a: 4}, 
+        {c: "RM", t: "Hallar el total de triángulos en la figura (Fórmula n(n+1)/2).", a: 3}, 
+        {c: "Aritmética", t: "Si el 20% de A es igual al 30% de B. ¿Qué porcentaje de A+B es A?", a: 2}, 
+        {c: "Geometría", t: "Área de un círculo inscrito en un cuadrado de lado 4.", a: 1} 
+    ];
+
+    function init() {
+        questions = [];
+        const courses = ["Física", "Química", "Biología", "Matemáticas", "RM"];
+        
+        for (let i = QUESTIONS_START; i <= QUESTIONS_END; i++) {
+            let qData;
+            const realIndex = i - QUESTIONS_START;
+            
+            if (realIndex < dbReales.length) {
+                qData = dbReales[realIndex];
+            } else {
+                const subj = courses[i % courses.length];
+                qData = {
+                    c: subj,
+                    t: `Pregunta ${i} de ${subj}. (Texto simulado). Seleccione la alternativa correcta.`,
+                    a: Math.floor(Math.random() * 5) 
+                };
+            }
+
+            questions.push({
+                id: i,
+                course: qData.c,
+                text: qData.t,
+                ans: qData.a,
+                userAns: null,
+                disabledOpts: [] 
+            });
+        }
+        renderQuestions();
+        updateScore();
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById('questions-container');
+        container.innerHTML = '';
+        
+        questions.forEach((q, idx) => {
+            const div = document.createElement('div');
+            div.className = `question ${q.userAns !== null ? 'answered' : ''}`;
+            div.id = `q-${idx}`;
+            
+            div.innerHTML = `
+                <div class="q-meta">
+                    <span class="course-tag">${q.course}</span>
+                    <span>${q.id} / 100</span>
+                </div>
+                <div class="q-text">${q.text}</div>
+                <div class="options">
+                    ${['A','B','C','D','E'].map((letter, optIdx) => {
+                        const isDisabled = q.disabledOpts.includes(optIdx);
+                        const isSelected = q.userAns === optIdx;
+                        return `
+                            <div class="opt-btn ${isSelected ? 'selected' : ''} ${isDisabled ? 'disabled' : ''}" 
+                                 onclick="selectOption(${idx}, ${optIdx})">
+                                ${letter}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    window.selectOption = function(qIdx, optIdx) {
+        const q = questions[qIdx];
+        if (q.disabledOpts.includes(optIdx)) return;
+        
+        if (q.userAns === optIdx) q.userAns = null;
+        else q.userAns = optIdx;
+        
+        updateOptionUI(qIdx);
+        updateScore();
+    }
+
+    function updateOptionUI(qIdx) {
+        const q = questions[qIdx];
+        const div = document.getElementById(`q-${qIdx}`);
+        if(q.userAns !== null) div.classList.add('answered');
+        else div.classList.remove('answered');
+
+        const btns = div.querySelectorAll('.opt-btn');
+        btns.forEach((btn, idx) => {
+            if (idx === q.userAns) btn.classList.add('selected');
+            else btn.classList.remove('selected');
+        });
+    }
+
+    // --- ESTRATEGIAS ---
+    window.simulateDiscard = function(count) {
+        let affected = 0;
+        questions.forEach((q) => {
+            if (q.userAns === null) {
+                q.disabledOpts = [];
+                const wrongIndices = [0,1,2,3,4].filter(x => x !== q.ans);
+                const toEliminate = wrongIndices.sort(() => 0.5 - Math.random()).slice(0, count);
+                q.disabledOpts = toEliminate;
+                affected++;
+            }
+        });
+        renderQuestions();
+        document.getElementById('statusMsg').innerText = `✂️ Se eliminaron ${count} opciones en ${affected} preguntas.`;
+    }
+
+    window.markAllColumn = function(optIndex) {
+        let filled = 0;
+        questions.forEach((q, idx) => {
+            if (q.userAns === null && !q.disabledOpts.includes(optIndex)) {
+                q.userAns = optIndex;
+                filled++;
+                updateOptionUI(idx);
+            }
+        });
+        updateScore();
+        const letter = ['A','B','C','D','E'][optIndex];
+        document.getElementById('statusMsg').innerText = `📝 Se marcaron ${filled} preguntas con la letra "${letter}".`;
+    }
+
+    window.applySmartStrategy = function() {
+        let filled = 0;
+        questions.forEach((q, idx) => {
+            if (q.userAns === null) {
+                const available = [0,1,2,3,4].filter(x => !q.disabledOpts.includes(x));
+                const randomPick = available[Math.floor(Math.random() * available.length)];
+                q.userAns = randomPick;
+                filled++;
+                updateOptionUI(idx);
+            }
+        });
+        updateScore();
+        document.getElementById('statusMsg').innerText = `⚡ Se rellenaron ${filled} preguntas aleatoriamente.`;
+    }
+
+    // CÁLCULO DE PUNTAJE
+    function updateScore() {
+        let additionalPoints = 0;
+        let newCorrectCount = 0;
+        let pending = 0;
+
+        questions.forEach(q => {
+            if (q.userAns !== null) {
+                if (q.userAns === q.ans) {
+                    additionalPoints += 1;
+                    newCorrectCount++;
+                } else {
+                    additionalPoints -= 0.17;
+                }
+            } else {
+                pending++;
+            }
+        });
+
+        const total100 = BASE_POINTS + additionalPoints;
+        const totalCorrect = BASE_CORRECT + newCorrectCount;
+        const total20 = total100 / 5;
+
+        // UI Updates
+        const addedEl = document.getElementById('scoreAdded');
+        const sign = additionalPoints >= 0 ? '+' : '';
+        addedEl.innerText = `${sign}${additionalPoints.toFixed(2)}`;
+        
+        if(additionalPoints > 0) addedEl.style.color = "#69f0ae"; 
+        else if(additionalPoints < 0) addedEl.style.color = "#ff5252"; 
+        else addedEl.style.color = "#b0bec5"; 
+
+        document.getElementById('newCorrectCount').innerText = `+${newCorrectCount}`;
+        document.getElementById('totalCorrectCount').innerText = totalCorrect;
+        
+        const score20El = document.getElementById('score20');
+        score20El.innerText = total20.toFixed(2);
+        
+        document.getElementById('pendingCount').innerText = pending;
+
+        // Colores semáforo
+        if (total20 >= 13) score20El.style.color = "#69f0ae";
+        else if (total20 >= 11) score20El.style.color = "#ffca28";
+        else score20El.style.color = "#ffab91";
+    }
+
+    window.toggleScore = function() {
+        scoreVisible = !scoreVisible;
+        const els = document.querySelectorAll('.score-value');
+        els.forEach(el => {
+            if (scoreVisible) el.classList.remove('blurred');
+            else el.classList.add('blurred');
+        });
+    }
+
+    window.resetExam = function() {
+        if(confirm("¿Reiniciar simulación?")) init();
+    }
+
+    init();
+</script>
+</body>
+</html>
